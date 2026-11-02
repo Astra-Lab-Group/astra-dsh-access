@@ -1,0 +1,7 @@
+# This plugin's row. The fleet key is an environment variable (keyEnv), never a literal here.
+- insert:
+    - id: access-gate
+      name: dsh-access-gate
+      config:
+        keyEnv: ACCESS_GATE_KEY
+        allowLoopback: true
