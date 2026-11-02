@@ -118,7 +118,11 @@ export function apply(ctx: GateContext, config: GateConfig = {}): void {
       admits(request as RequestLike, keys, allowLoopback) ? true : authorize(request, response)
 
     const scope = `keys=${keys.length}, loopback=${allowLoopback ? 'admitted' : 'needs key'}`
-    ctx.logger?.info?.(`[access-gate] admission by socket address + bearer (${scope})`)
+    const line = `[access-gate] admission by socket address + bearer (${scope})`
+    ctx.logger?.info?.(line)
+    // The carrier's logger is not always wired into the host's journal; also write to stdout so the
+    // resolved scope is visible at boot, which is what the README tells an operator to look for.
+    try { process.stdout.write(line + '\n') } catch { /* host has no stdout (tests) */ }
   }
 
   if (typeof ctx.inject === 'function') ctx.inject(['connection'], install)

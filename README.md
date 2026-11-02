@@ -44,10 +44,12 @@ Then provide the key through the environment, **never** in the config file:
 printf 'ACCESS_GATE_KEY=%s\n' "$(openssl rand -hex 32)" >> ~/.dsh/iris.env   # chmod 600
 ```
 
-Restart the service and confirm the log line:
+Restart the service, then confirm by behaviour rather than by a log line — the carrier's logger is
+not always wired into the host's journal:
 
-```
-[access-gate] admission by socket address + bearer (keys=1, loopback=admitted)
+```bash
+curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:9901/    # 200, admitted as loopback
+curl -s -o /dev/null -w '%{http_code}\n' http://<host>:9901/       # 401, no credential
 ```
 
 ## Configuration
