@@ -94,3 +94,51 @@ The third line is the regression test that matters: a forged `Host` must never w
 ## Licence
 
 MIT.
+
+## Human login
+
+`GET /login` serves a form; `POST /login` verifies a username and password against
+`~/.dsh/web-users.json` and, on success, redirects the browser to the URL that makes DSH mint
+its own signed session cookie. The plugin never signs a cookie itself: the launch token comes
+from `ctx.connection.authenticatedUrl(origin)`, where `origin` is built from the request's own
+socket and the listener's port, never from a header.
+
+What that buys, and what it costs:
+
+- **The cookie outlives a restart.** The signing secret is durable in the DSH home; only the
+  launch token is per-process. A browser that has logged in once stays logged in across
+  restarts, so nobody has to hunt for a token URL again.
+- **One credential per person, not per machine.** The account store is keyed by username, so the
+  same passphrase works from any device the person uses.
+- **The account store holds scrypt records only.** `scripts/mint-user.mjs` reads the passphrase
+  from stdin and prints the record; the plaintext never reaches disk, git, or this repository.
+- **Failures are indistinguishable.** Unknown user, wrong password, disabled account and a
+  throttled caller all answer the same sentence with the same status, so the form cannot be used
+  to enumerate accounts. The throttle is per `(socket peer, username)` — ten failures, sixty
+  seconds — and is never announced.
+
+### Configuration
+
+| Key | Default | Meaning |
+|:--|:--|:--|
+| `login.enabled` | `false` | serve `GET/POST /login` at all |
+| `login.usersFile` | `~/.dsh/web-users.json` | account store, mode 600 |
+| `login.usersFileEnv` | — | name of an environment variable that overrides the path |
+| `login.maxFailures` | `10` | failures before a lock, per peer and username |
+| `login.lockoutSeconds` | `60` | how long that lock lasts |
+| `login.passwordless` | `false` | **reachable equals owner** — see below |
+
+`login.passwordless: true` hands a session to any caller that can reach `/login`, with no
+credential at all. It is the same hole as the deleted `auth-exempt` plugin: reachability becomes
+authorisation, and a browser on that network can be steered into driving the host. It exists for
+a deliberate, temporary "this box is a demo" state and must never be left on.
+
+### Two hard constraints
+
+1. **Judged by socket, never by header.** Admission uses `req.socket.remoteAddress` and the
+   `Authorization` header. Reading `Host` or `X-Forwarded-*` would let a caller choose its own
+   privilege — the exact bug that made `Host: 127.0.0.1` open the whole surface.
+2. **A proxy and loopback privilege cannot both be on.** If a forwarder sits in front of the
+   listener, point it at the concrete bind address, not at `127.0.0.1`. Otherwise every proxied
+   caller arrives as loopback and inherits the owner scope. With a proxy in place, the trust
+   boundary belongs at the outermost listener, where the peer set can still be restricted.
