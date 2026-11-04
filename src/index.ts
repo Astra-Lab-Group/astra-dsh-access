@@ -45,8 +45,11 @@ export { validateFields, parseFormUrlEncoded, collectBody, acceptsContentType, M
 export { renderLoginPage, styleSheet, tokenBlock, escapeHtml, GENERIC_FAILURE } from './login-page.js'
 export { RateLimiter } from './rate-limit.js'
 
+/** Headers arrive either as a plain record or as a Fetch `Headers` instance. */
+type HeaderBag = Record<string, string | string[] | undefined> | { get(name: string): string | null }
+
 interface RequestLike {
-  readonly headers?: Record<string, string | string[] | undefined>
+  readonly headers?: HeaderBag
   readonly socket?: { readonly remoteAddress?: string | undefined }
   readonly method?: string | undefined
   readonly url?: string | undefined
@@ -94,8 +97,7 @@ export function isLoopback(request: RequestLike): boolean {
 }
 
 function presentedKey(request: RequestLike): string | undefined {
-  const raw = request.headers?.['authorization']
-  const header = Array.isArray(raw) ? raw[0] : raw
+  const header = headerValue(request.headers, 'authorization')
   if (typeof header !== 'string') return undefined
   const match = /^Bearer\s+(.+)$/i.exec(header.trim())
   return match?.[1]?.trim()
@@ -131,6 +133,15 @@ export function admits(request: RequestLike, keys: readonly string[], allowLoopb
 /** Prefix of the session cookie the carrier mints (see browser-auth). */
 const SESSION_COOKIE_PREFIX = 'dsh-auth-'
 
+/** One header, whichever shape the carrier handed us. */
+function headerValue(headers: HeaderBag | undefined, name: string): string | undefined {
+  if (headers === undefined) return undefined
+  const getter = (headers as { get?: (key: string) => string | null }).get
+  if (typeof getter === 'function') return getter.call(headers, name) ?? undefined
+  const raw = (headers as Record<string, string | string[] | undefined>)[name]
+  return Array.isArray(raw) ? raw[0] : raw
+}
+
 /** First value of a header that may be repeated. */
 function first(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value
@@ -150,11 +161,11 @@ export function isHumanNavigation(request: RequestLike): boolean {
   const method = (request.method ?? 'GET').toUpperCase()
   if (method !== 'GET' && method !== 'HEAD') return false
   if (presentedKey(request) !== undefined) return false
-  const accept = first(request.headers?.['accept'])
+  const accept = headerValue(request.headers, 'accept')
   if (accept === undefined || !accept.includes('text/html')) return false
   // The carrier mints `dsh-auth-*`; a request holding one is the carrier's call, not ours. Without
   // this, a signed-in person is redirected at every page load and the login page sends them back.
-  if ((first(request.headers?.['cookie']) ?? '').includes(SESSION_COOKIE_PREFIX)) return false
+  if ((headerValue(request.headers, 'cookie') ?? '').includes(SESSION_COOKIE_PREFIX)) return false
   let path = '/'
   try {
     path = new URL(request.url ?? '/', 'http://placeholder.invalid').pathname

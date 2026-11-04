@@ -45,6 +45,13 @@ describe('what counts as a person asking for a page', () => {
     expect(isHumanNavigation(navigation('/login'))).toBe(false)
   })
 
+  it('reads a Fetch Headers instance, not only a plain record', () => {
+    // The static host hands `authorizeIndex` a Fetch Request, whose headers is a Headers object;
+    // indexing it with ['accept'] yields undefined and the test would silently answer "not a person".
+    const headers = { get: (name: string) => ({ accept: html } as Record<string, string>)[name] ?? null }
+    expect(isHumanNavigation({ ...navigation(), headers })).toBe(true)
+  })
+
   it('refuses a request that does not announce HTML', () => {
     expect(isHumanNavigation({ ...navigation(), headers: { accept: 'application/json' } })).toBe(false)
   })
