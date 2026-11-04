@@ -85,6 +85,21 @@ function firstHeader(headers: Record<string, string | string[] | undefined> | un
 export function requestOrigin(request: LoginRequestLike, listenedPort?: number): string {
   const socket = request.socket ?? {}
   const scheme = socket.encrypted === true ? 'https' : 'http'
+  const port = socket.localPort ?? listenedPort
+
+  // The authority the browser used, when it is plausibly ours. This picks the redirect target and,
+  // with it, which host the session cookie is minted for: a visitor who arrived by name must keep
+  // that name, or their cookie never matches again. It grants nothing — admission reads the socket.
+  const header = request.headers?.['host']
+  const hostHeader = Array.isArray(header) ? header[0] : header
+  if (typeof hostHeader === 'string' && hostHeader !== '') {
+    const [, headerPort] = /^(?:\[[^\]]+\]|[^:]+)(?::(\d+))?$/.exec(hostHeader) ?? []
+    const samePort = headerPort === undefined
+      ? port === undefined || port === 0 || port === 80
+      : Number(headerPort) === port
+    if (samePort) return `${scheme}://${hostHeader}`
+  }
+
   const raw = socket.localAddress ?? ''
   const host = raw === ''
     ? '127.0.0.1'
@@ -93,7 +108,6 @@ export function requestOrigin(request: LoginRequestLike, listenedPort?: number):
       : raw.includes(':')
         ? `[${raw}]`
         : raw
-  const port = socket.localPort ?? listenedPort
   return port === undefined || port === 0 ? `${scheme}://${host}` : `${scheme}://${host}:${String(port)}`
 }
 
