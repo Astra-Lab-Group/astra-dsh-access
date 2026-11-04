@@ -48,6 +48,8 @@ export { RateLimiter } from './rate-limit.js'
 interface RequestLike {
   readonly headers?: Record<string, string | string[] | undefined>
   readonly socket?: { readonly remoteAddress?: string | undefined }
+  readonly method?: string | undefined
+  readonly url?: string | undefined
 }
 
 /** The human login surface's config row. */
@@ -124,6 +126,43 @@ export function admits(request: RequestLike, keys: readonly string[], allowLoopb
   const presented = presentedKey(request)
   if (presented === undefined) return false
   return keys.some(key => keyMatches(presented, key))
+}
+
+/** Prefix of the session cookie the carrier mints (see browser-auth). */
+const SESSION_COOKIE_PREFIX = 'dsh-auth-'
+
+/** First value of a header that may be repeated. */
+function first(value: string | string[] | undefined): string | undefined {
+  return Array.isArray(value) ? value[0] : value
+}
+
+/**
+ * Whether a person, rather than a program, is asking for a page.
+ *
+ * This is the only case that should be redirected to the login page. A caller that presents a
+ * bearer key is already authorised, an API path must keep honest 401/403 semantics, and a request
+ * that does not announce HTML is not a navigation.
+ *
+ * @param request - the incoming request.
+ * @returns true for a top-level HTML navigation without a credential.
+ */
+export function isHumanNavigation(request: RequestLike): boolean {
+  const method = (request.method ?? 'GET').toUpperCase()
+  if (method !== 'GET' && method !== 'HEAD') return false
+  if (presentedKey(request) !== undefined) return false
+  const accept = first(request.headers?.['accept'])
+  if (accept === undefined || !accept.includes('text/html')) return false
+  // The carrier mints `dsh-auth-*`; a request holding one is the carrier's call, not ours. Without
+  // this, a signed-in person is redirected at every page load and the login page sends them back.
+  if ((first(request.headers?.['cookie']) ?? '').includes(SESSION_COOKIE_PREFIX)) return false
+  let path = '/'
+  try {
+    path = new URL(request.url ?? '/', 'http://placeholder.invalid').pathname
+  } catch {
+    path = '/'
+  }
+  if (path === LOGIN_PATH) return false
+  return !(path.startsWith('/api') || path.startsWith('/a2a') || path.startsWith('/acp'))
 }
 
 /** The login row, resolved to the values the route runs on. */
@@ -244,8 +283,18 @@ export function apply(ctx: GateContext, config: GateConfig = {}): void {
       admits(request as RequestLike, keys, allowLoopback) ? undefined : rejection(request)
 
     const authorize = conn.authorizeIndex.bind(conn)
-    conn.authorizeIndex = (request: unknown, response: unknown): boolean =>
-      admits(request as RequestLike, keys, allowLoopback) ? true : authorize(request, response)
+    conn.authorizeIndex = (request: unknown, response: unknown): boolean => {
+      if (admits(request as RequestLike, keys, allowLoopback)) return true
+      // A person who is not signed in gets the sign-in page. The carrier's own answer is a line
+      // of text telling them to reopen a URL printed on a terminal, which a browser cannot act on.
+      if (login.enabled === true && isHumanNavigation(request as RequestLike)) {
+        const writable = response as { writeHead?: (status: number, headers: Record<string, string>) => void, end?: (body?: string) => void }
+        writable.writeHead?.(302, { location: LOGIN_PATH, 'cache-control': 'no-store' })
+        writable.end?.()
+        return false
+      }
+      return authorize(request, response)
+    }
 
     const scope = `keys=${String(keys.length)}, loopback=${allowLoopback ? 'admitted' : 'needs key'}`
     const line = `[access-gate] admission by socket address + bearer (${scope})`
