@@ -168,7 +168,10 @@ export function isHumanNavigation(request: RequestLike): boolean {
   if ((headerValue(request.headers, 'cookie') ?? '').includes(SESSION_COOKIE_PREFIX)) return false
   let path = '/'
   try {
-    path = new URL(request.url ?? '/', 'http://placeholder.invalid').pathname
+    const url = new URL(request.url ?? '/', 'http://placeholder.invalid')
+    // `?token=…` is the carrier's handshake: it mints the cookie this rule is waiting for.
+    if (url.searchParams.has('token')) return false
+    path = url.pathname
   } catch {
     path = '/'
   }

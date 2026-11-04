@@ -41,6 +41,10 @@ describe('what counts as a person asking for a page', () => {
     expect(isHumanNavigation(navigation('/a2a/rpc'))).toBe(false)
   })
 
+  it('refuses the carrier token handshake (redirecting it breaks sign-in)', () => {
+    expect(isHumanNavigation(navigation('/?token=abc123'))).toBe(false)
+  })
+
   it('refuses the login page itself', () => {
     expect(isHumanNavigation(navigation('/login'))).toBe(false)
   })
