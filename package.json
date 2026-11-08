@@ -1,6 +1,7 @@
 {
   "name": "dsh-access-gate",
   "version": "0.2.1",
+  "private": true,
   "description": "Admission by TCP peer address and bearer key for the dsh Host Connection carrier.",
   "type": "module",
   "main": "lib/index.js",
