@@ -1,4 +1,4 @@
-# dsh-access-gate
+# astra-dsh-access-gate
 
 Admission by **who the caller is**, not by what the caller claims.
 
@@ -35,7 +35,7 @@ non-owner kinds (a liveshare viewer) are restricted, and the owner is never chec
 ## Install
 
 ```bash
-dsh plugin --profile web add 'file:/path/to/dsh-access-gate'
+dsh plugin --profile web add 'file:/path/to/astra-dsh-access-gate'
 ```
 
 Then provide the key through the environment, **never** in the config file:
@@ -56,7 +56,7 @@ curl -s -o /dev/null -w '%{http_code}\n' http://<host>:9901/       # 401, no cre
 
 ```yaml
 - id: access-gate
-  name: dsh-access-gate
+  name: astra-dsh-access-gate
   config:
     keyEnv: ACCESS_GATE_KEY   # variable name; the value stays in the environment
     keys: []                  # inline keys, for tests only

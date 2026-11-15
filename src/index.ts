@@ -1,5 +1,5 @@
 /**
- * dsh-access-gate — admit the carrier's callers by who they are, not by what they claim.
+ * astra-dsh-access-gate — admit the carrier's callers by who they are, not by what they claim.
  *
  * DSH's own gate is a launch token exchanged for a signed cookie, and it has no loopback
  * exemption: every caller, local or not, needs that cookie. This plugin adds two things on top
