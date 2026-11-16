@@ -1,6 +1,7 @@
 {
   "name": "astra-dsh-access-gate",
   "version": "0.2.1",
+  "packageManager": "pnpm@12.16.1",
   "private": true,
   "description": "Admission by TCP peer address and bearer key for the dsh Host Connection carrier.",
   "type": "module",
@@ -18,15 +19,20 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run"
   },
-  "dsh": {
-    "bundle": {
-      "patch": "./cordis.patch.yml"
-    }
-  },
-  "license": "AGPL-3.0-only",
   "devDependencies": {
     "@types/node": "24.10.1",
     "typescript": "5.9.3",
     "vitest": "3.2.4"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  },
+  "license": "AGPL-3.0-only",
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
   }
 }
