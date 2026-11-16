@@ -1,10 +1,16 @@
-;; .guix/manifest.scm — toolchain for the protocol-host gates.
-;; Same pin as astra-harness (the channels file is copied verbatim); entries
-;; cover only what the gates invoke: node runtime, pnpm via corepack, and TLS
-;; roots for the npm registry.
+;; .guix/manifest.scm — toolchain for the gates.
+;;
+;; Every entry is declared here: node from Guix, pnpm from the pinned package
+;; beside this file (the channel ships neither pnpm nor corepack), TLS roots
+;; for the registry. A gate that needs a tool not listed here is a manifest
+;; change, not a network fetch at run time.
+
+(add-to-load-path (dirname (canonicalize-path (current-filename))))
+(use-modules (pnpm))
 
 (packages->manifest
  (list (@ (gnu packages bash) bash)
        (@ (gnu packages base) coreutils)
        (@ (gnu packages node) node-lts)
-       (@ (gnu packages nss) nss-certs)))
+       (@ (gnu packages nss) nss-certs)
+       pnpm))
