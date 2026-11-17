@@ -10,7 +10,8 @@
 
 (packages->manifest
  (list (@ (gnu packages bash) bash)
-       (@ (gnu packages base) coreutils)
+
+        (@ (my-pkgs pnpm) pnpm)       (@ (gnu packages base) coreutils)
        (@ (gnu packages node) node-lts)
        (@ (gnu packages nss) nss-certs)
        pnpm))
