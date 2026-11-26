@@ -1,3 +1,7 @@
+> **Moved.** The source of this package now lives in
+> `astra-harness/packages/astra/access-gate`. This repository is kept
+> archived for history; develop in the harness tree instead.
+
 # astra-dsh-access-gate
 
 Admission by **who the caller is**, not by what the caller claims.
