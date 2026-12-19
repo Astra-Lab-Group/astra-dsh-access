@@ -20,4 +20,9 @@
         (url "https://git.guix.gnu.org/guix.git")
         (branch "master")
         (commit "5ceffb60e55b86920fd720817dd24b0e1f900ac1")
-        (introduction (make-channel-introduction "9edb3f66fd807b096b48283debdcddccfea34bad" (openpgp-fingerprint "BBB0 2DDF 2CEA F6A8 0D1D  E643 A2A0 6DF2 A33A 54FA")))))
+        (introduction (make-channel-introduction "9edb3f66fd807b096b48283debdcddccfea34bad" (openpgp-fingerprint "BBB0 2DDF 2CEA F6A8 0D1D  E643 A2A0 6DF2 A33A 54FA"))))
+        (channel
+         (name 'astra)
+         (url "https://github.com/Astra-Lab-Group/astra-guix.git")
+         (branch "master")
+         (commit "8f52571149d58d92098ebd1e59ba3a7184e74f9d")))

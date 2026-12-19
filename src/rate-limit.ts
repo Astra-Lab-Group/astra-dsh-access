@@ -111,8 +111,8 @@ export class RateLimiter {
     const at = this.now()
     for (const [key, bucket] of this.buckets) {
       if (this.buckets.size <= this.maxEntries) return
-      if (at >= bucket.lockedUntil && bucket.lockedUntil !== 0) this.buckets.delete(key)
-      else if (bucket.failures === 0) this.buckets.delete(key)
+      const lockExpired = at >= bucket.lockedUntil && bucket.lockedUntil !== 0
+      if (lockExpired || bucket.failures === 0) this.buckets.delete(key)
     }
     while (this.buckets.size > this.maxEntries) {
       const oldest = this.buckets.keys().next()

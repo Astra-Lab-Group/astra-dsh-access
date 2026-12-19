@@ -19,7 +19,8 @@
  * and lets DSH mint the session cookie. Enabling it does not weaken the bearer path: a valid key
  * still admits a machine exactly as before, and the form is for browsers only.
  *
- * Both carrier hooks are wrapped and delegated to unchanged when the caller is not recognised,
+ * The carrier's admission points — requestRejection, authorizeIndex, admit and
+ * admitConnection — are wrapped and delegated unchanged when the caller is not recognised,
  * so removing the plugin restores stock behaviour exactly.
  */
 
@@ -28,7 +29,7 @@ import { DEFAULT_USERS_FILE, expandHome } from './users.js'
 import { RateLimiter } from './rate-limit.js'
 import { handleLogin, LOGIN_PATH, type LoginRequestLike, type LoginResponseLike } from './login.js'
 
-export const name = 'access-gate'
+export const name = 'astra-access'
 
 /** The carrier service whose admission hooks this plugin composes. */
 /**
@@ -142,11 +143,6 @@ function headerValue(headers: HeaderBag | undefined, name: string): string | und
   return Array.isArray(raw) ? raw[0] : raw
 }
 
-/** First value of a header that may be repeated. */
-function first(value: string | string[] | undefined): string | undefined {
-  return Array.isArray(value) ? value[0] : value
-}
-
 /**
  * Whether a person, rather than a program, is asking for a page.
  *
@@ -216,6 +212,10 @@ type ConnLike = {
   requestRejection: (request: unknown) => unknown
   authorizeIndex: (request: unknown, response: unknown) => boolean
   authenticatedUrl?: (origin: string) => string
+  admit?: (request: unknown) => unknown
+  admitConnection?: (request: unknown) => unknown
+  /** Shared browser-session Peer the carrier hands to an admitted caller. */
+  browserPeer?: unknown
 }
 
 type WebServerLike = {
@@ -230,7 +230,7 @@ interface LoggerLike {
 
 interface GateContext {
   inject?: (names: string[], fn: (context: unknown) => void) => void
-  logger?: LoggerLike
+  logger?: LoggerLike | undefined
 }
 
 /**
@@ -242,7 +242,7 @@ interface GateContext {
  * @returns whether the route was registered.
  */
 export function installLogin(
-  ctx: { logger?: LoggerLike },
+  ctx: { logger?: LoggerLike | undefined },
   login: ResolvedLoginConfig,
   conn: ConnLike | undefined,
   webServer: WebServerLike | undefined,
@@ -296,13 +296,35 @@ export function apply(ctx: GateContext, config: GateConfig = {}): void {
     conn.requestRejection = (request: unknown): unknown =>
       admits(request as RequestLike, keys, allowLoopback) ? undefined : rejection(request)
 
+    // The carrier's own admission points. `admit` decides a plain HTTP request
+    // (the `/api` route calls it directly) and `admitConnection` claims a socket
+    // (an API WebSocket upgrade); both answer a Peer. An admitted caller speaks
+    // for the browser-session Peer, the same one a valid cookie resolves to.
+    if (typeof conn.admit === 'function' && conn.browserPeer !== undefined) {
+      const admit = conn.admit.bind(conn)
+      conn.admit = (request: unknown): unknown =>
+        admits(request as RequestLike, keys, allowLoopback)
+          ? { peer: conn.browserPeer }
+          : admit(request)
+    }
+    if (typeof conn.admitConnection === 'function' && conn.browserPeer !== undefined) {
+      const admitConnection = conn.admitConnection.bind(conn)
+      conn.admitConnection = (request: unknown): unknown =>
+        admits(request as RequestLike, keys, allowLoopback)
+          ? { peer: conn.browserPeer, release: () => Promise.resolve() }
+          : admitConnection(request)
+    }
+
     const authorize = conn.authorizeIndex.bind(conn)
     conn.authorizeIndex = (request: unknown, response: unknown): boolean => {
       if (admits(request as RequestLike, keys, allowLoopback)) return true
       // A person who is not signed in gets the sign-in page. The carrier's own answer is a line
       // of text telling them to reopen a URL printed on a terminal, which a browser cannot act on.
       if (login.enabled === true && isHumanNavigation(request as RequestLike)) {
-        const writable = response as { writeHead?: (status: number, headers: Record<string, string>) => void, end?: (body?: string) => void }
+        const writable = response as {
+          writeHead?: (status: number, headers: Record<string, string>) => void
+          end?: (body?: string) => void
+        }
         writable.writeHead?.(302, { location: LOGIN_PATH, 'cache-control': 'no-store' })
         writable.end?.()
         return false

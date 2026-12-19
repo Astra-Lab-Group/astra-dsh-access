@@ -1,0 +1,62 @@
+# README.i18n.yaml — section record for the README language pair.
+# Regenerate with: python3 scripts/check-pairing.py --write
+# A section's hash changes when its content changes; a heading that is
+# renamed changes the pairing below. Either way the check fails until
+# re-recorded.
+
+pairs:
+  - en: Summary
+    zh: 概述
+  - en: Table of Contents
+    zh: 目录
+  - en: Why
+    zh: 为什么
+  - en: Two scopes
+    zh: 两个范围
+  - en: Install
+    zh: 安装
+  - en: Configuration
+    zh: 配置
+  - en: Verify
+    zh: 验证
+  - en: Scope and limits
+    zh: 范围与限制
+  - en: Licence
+    zh: 许可证
+  - en: Human login
+    zh: 人类登录
+  - en: Dev Note
+    zh: 开发备注
+  - en: Model Experience
+    zh: 模型体验
+  - en: Known Limitations and Deferred Work
+    zh: 已知限制与延后工作
+en:
+  Summary: fc2ea2535e60a7ae
+  Table of Contents: c8ebef0318875c76
+  Why: 35a2f1d761ff037a
+  Two scopes: 6c17c4d0bc6c1275
+  Install: 01ea3de8d73fd134
+  Configuration: be06b0ceaa8d26dc
+  Verify: 09a7d6447a264236
+  Scope and limits: bc60f82aa899a027
+  Licence: a7f7a9bf32b6e2e5
+  Human login: 76b4777f8c878dbd
+  Dev Note: 809b01f47bb1410b
+  Model Experience: b9be600643f2db5f
+  Known Limitations and Deferred Work: 302e9b1bbf6a2fb3
+
+zh:
+  概述: 1161afbd1694e483
+  目录: 19e72aa02df04b5f
+  为什么: ff70c542ff76c095
+  两个范围: afa100789bb23d75
+  安装: 9c67a0f56c80b1f7
+  配置: 042c1176041793f5
+  验证: a1b24990f3f31af7
+  范围与限制: 529083e0475b6134
+  许可证: 8cebc3a3426c311e
+  人类登录: 9ab3ddfac63f2db7
+  开发备注: 1d0ac8eaef3615d7
+  模型体验: c076dea0b31c6ca7
+  已知限制与延后工作: f5e4472f7de8b3ff

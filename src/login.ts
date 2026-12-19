@@ -68,7 +68,7 @@ export interface LoginDeps {
   /** Injectable store reader, for tests. */
   readonly loadUsers?: (path: string) => UsersRead
   /** Logger-shaped host surface. */
-  readonly logger?: { readonly warn?: (message: string) => void; readonly info?: (message: string) => void }
+  readonly logger?: { readonly warn?: (message: string) => void; readonly info?: (message: string) => void } | undefined
 }
 
 function firstHeader(headers: Record<string, string | string[] | undefined> | undefined, name: string): string | undefined {

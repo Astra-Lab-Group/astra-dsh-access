@@ -1,79 +1,89 @@
 /**
- * The login markup — IBM Carbon, expressed through design tokens.
+ * The sign-in markup, expressed through this product's design tokens.
  *
- * Every value comes from the Carbon token spec
- * (`skills/visual-design/references/vocabularies/popular-web-designs/templates/ibm/DESIGN.md`)
- * and is emitted exactly once, as a CSS custom property in the `:root` block. Rules below that
- * block reference properties only, so there is no second place where a colour or a dimension can
- * drift. The `dark_*` roles land the same way: their literals sit in `:root`, and
- * `prefers-color-scheme: dark` remaps the roles to them — no hex appears outside `:root`.
+ * The page renders before a session exists, so it cannot import the theme
+ * stylesheet. It therefore carries the same values the theme produces, in the
+ * same role names, and resolves them the same way every other surface does:
+ * a saved preference first, then `prefers-color-scheme`. A user crossing from
+ * this form into the application must not be able to tell where one ended and
+ * the other began.
  *
- * The contract that makes this read as Carbon, in the order the file enforces it:
- *   - `IBM Plex Sans` / `IBM Plex Mono`, nothing else;
- *   - 0px radius on every element (`--radius-*` are all 0px);
- *   - depth by background layering only (`background` → `layer`), never a shadow;
- *   - Blue 60 as the one accent; `--color-error` appears only in the failure notice;
- *   - the 8px grid (`--space-*`), with 48px button and 40px field heights;
- *   - Carbon's bottom-border field: no side or top border, 2px state line
- *     (resting Gray 100, focus Blue 60, error Red 60).
+ * Values appear exactly once, as a custom property in the `:root` block; every
+ * rule below references properties only, so no colour has a second place to
+ * drift from. `docs/surface-styling.md` holds the rule this file follows.
+ *
+ * What carries the product's character here, in the order the file enforces it:
+ *   - the body grotesque, a substitution for whatever the reader has installed;
+ *   - 4px on controls, 8px on surfaces — sharp enough to read as a document
+ *     rather than a card;
+ *   - depth by surface layering, and a single hairline where a boundary must be
+ *     explicit;
+ *   - the ink ramp for emphasis; one functional blue for links and focus;
+ *   - the 8px grid.
  */
 
-import { MAX_PASSWORD_LENGTH, type FieldIssue } from './form.js'
+import type { FieldIssue } from './form.js'
 
 /** The only text a refused credential ever shows. */
 export const GENERIC_FAILURE = 'Incorrect username or password.'
 
 const TOKENS = `
-  /* colour — Gray family; text is Gray 100, never pure black */
+  /* colour — neutral ramp; text is the ink end, never pure black */
   --color-background: #ffffff;
-  --color-layer: #f4f4f4;
-  --color-layer-hover: #e8e8e8;
-  --color-text: #161616;
-  --color-text-secondary: #525252;
-  --color-text-placeholder: #6f6f6f;
-  --color-text-muted: #8d8d8d;
-  --color-border-subtle: #c6c6c6;
-  --color-border: #e0e0e0;
-  --color-chrome-dark: #393939;
-  --color-chrome-darker: #262626;
-  /* the one chromatic hue: Blue 60 */
-  --color-primary: #0f62fe;
-  --color-primary-hover: #0353e9;
-  --color-primary-active: #002d9c;
-  --color-link-hover: #0043ce;
-  --color-blue-tint: #edf5ff;
+  --color-layer: #f9fafb;
+  --color-layer-hover: #f1f3f5;
+  --color-text: #0f1115;
+  --color-text-secondary: #61666b;
+  --color-text-placeholder: #81858c;
+  --color-text-muted: #81858c;
+  --color-border-subtle: #e1e5ee;
+  --color-border: #cfd3d6;
+  /* emphasis is the ink ramp; the one functional blue is for links and focus */
+  --color-primary: #0f1115;
+  --color-primary-hover: #2c2c2e;
+  --color-primary-active: #151517;
+  --color-link: #0b57d0;
+  --color-link-hover: #0a4bb5;
+  --color-blue-tint: #eef4fd;
   /* status only */
-  --color-focus: #0f62fe;
-  --color-error: #da1e28;
-  --color-error-hover: #b81921;
-  --color-success: #24a148;
-  --color-warning: #f1c21b;
+  --color-focus: #0b57d0;
+  --color-error: #ec1313;
+  --color-error-hover: #c91010;
+  --color-success: #22c55e;
+  --color-warning: #f59e0b;
   /* dark scope: neutrals swap in pairs, semantics hold, interaction lightens */
-  --color-dark-background: #161616;
-  --color-dark-layer: #262626;
-  --color-dark-layer-2: #393939;
-  --color-dark-text: #f4f4f4;
-  --color-dark-text-secondary: #c6c6c6;
-  --color-dark-border: #393939;
-  --color-dark-interactive: #78a9ff;
+  --color-dark-background: #151517;
+  --color-dark-layer: #232324;
+  --color-dark-layer-2: #2c2c2e;
+  --color-dark-text: #f9fafb;
+  --color-dark-text-secondary: #cfd3d6;
+  --color-dark-border: #353638;
+  --color-dark-link: #8ab4f8;
+  --color-dark-primary: #f9fafb;
 
-  /* type — Plex is the identity; the grotesque after it is a substitution, not the spec */
-  --font-body: 'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;
-  --font-mono: 'IBM Plex Mono', 'SFMono-Regular', Consolas, monospace;
-  --size-display: 2rem;
+  /* type — one grotesque; hierarchy comes from size and weight */
+  --font-body: 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-mono: 'SFMono-Regular', Menlo, Consolas, monospace;
+  --size-display: 1.5rem;
   --size-body: 1rem;
   --size-body-short: 0.875rem;
   --size-caption: 0.75rem;
-  --weight-light: 300;
   --weight-regular: 400;
   --weight-semibold: 600;
-  --tracking-body-short: 0.16px;
-  --tracking-caption: 0.32px;
+  --tracking-body-short: 0;
+  --tracking-caption: 0;
 
-  /* shape — the sharp rectangle is the signature */
-  --radius-sm: 0px;
-  --radius-md: 0px;
-  --radius-lg: 0px;
+  /* shape — one radius per kind of surface, nothing in between */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 12px;
+  /* the page's single measure; every element shares it */
+  --measure: 340px;
+  /* one filled action per screen, so it gets its own name rather than borrowing ink */
+  --action-fill: #0f1115;
+  --action-fill-hover: #2c2c2e;
+  --action-fill-active: #151517;
+  --action-label: #ffffff;
 
   /* layout — 8px grid, 4px micro-step */
   --space-xxs: 4px;
@@ -86,155 +96,159 @@ const TOKENS = `
   --space-3xl: 64px;
 
   /* dimensions the spec carries on components, not as tokens */
-  --height-button: 48px;
-  --height-field: 40px;
-  --height-masthead: 48px;
-  --width-page: 400px;
-  --rule-width: 2px;
-  --rule-notification: 3px;`
+  --height-button: 44px;
+  --height-field: 40px;`
 
 const RULES = `
   *, *::before, *::after { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
   body {
     margin: 0;
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
     background: var(--color-background);
     color: var(--color-text);
     font-family: var(--font-body);
     font-size: var(--size-body);
     font-weight: var(--weight-regular);
     line-height: 1.5;
+    /* One centred column on a plain field: no masthead band, no grey card floating
+       on grey. A sign-in page has one thing to do. */
+    padding: var(--space-xl) var(--space-sm);
   }
   .masthead {
     display: flex;
     align-items: center;
-    height: var(--height-masthead);
-    padding: 0 var(--space-sm);
-    background: var(--color-text);
-    color: var(--color-dark-text-secondary);
-    font-size: var(--size-body-short);
-    letter-spacing: var(--tracking-body-short);
+    gap: var(--space-xs);
+    justify-self: center;
+    width: 100%;
+    max-width: var(--measure);
+    margin-bottom: var(--space-2xl);
+    font-size: var(--size-caption);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--color-text-secondary);
   }
   .masthead__mark {
     display: inline-block;
-    width: var(--space-xs);
-    height: var(--space-xs);
-    margin-right: var(--space-xs);
-    background: var(--color-primary);
+    width: 12px;
+    height: 12px;
+    background: var(--color-text);
   }
-  main {
-    padding: var(--space-3xl) var(--space-sm);
-    display: flex;
-    justify-content: flex-start;
-  }
+  main { display: contents; }
   .card {
     width: 100%;
-    max-width: var(--width-page);
-    padding: var(--space-lg);
-    background: var(--color-layer);
+    max-width: var(--measure);
+    /* No fill: measure and space do the grouping, as on the shell's other pages. */
+    background: none;
+    padding: 0;
   }
   .card__title {
     margin: 0 0 var(--space-xs);
     font-size: var(--size-display);
-    font-weight: var(--weight-light);
-    line-height: 1.25;
+    font-weight: var(--weight-semibold);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
   }
   .card__subtitle {
     margin: 0 0 var(--space-lg);
     font-size: var(--size-body-short);
-    letter-spacing: var(--tracking-body-short);
     color: var(--color-text-secondary);
   }
   .field { margin-bottom: var(--space-sm); }
   .label {
     display: block;
-    margin-bottom: var(--space-xxs);
+    margin-bottom: 5px;
     font-size: var(--size-caption);
-    letter-spacing: var(--tracking-caption);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
     color: var(--color-text-secondary);
   }
+  /* A field reads as a field: a border on all four sides. An underline gives the
+     eye no container to aim at. */
   .input {
     display: block;
     width: 100%;
     height: var(--height-field);
     padding: 0 var(--space-sm);
-    border: 0;
-    border-bottom: var(--rule-width) solid var(--color-text);
+    border: 1px solid var(--color-border);
     border-radius: var(--radius-sm);
-    background: var(--color-layer);
+    background: var(--color-background);
     color: var(--color-text);
     font-family: var(--font-body);
-    font-size: var(--size-body);
+    font-size: var(--size-body-short);
   }
   .input::placeholder { color: var(--color-text-placeholder); }
-  .input:hover { background: var(--color-layer-hover); }
   .input:focus {
-    outline: var(--rule-width) solid var(--color-primary);
-    outline-offset: calc(-1 * var(--rule-width));
-    border-bottom-color: var(--color-primary);
+    outline: 2px solid var(--color-focus);
+    outline-offset: 1px;
+    border-color: transparent;
   }
-  .input--error { border-bottom-color: var(--color-error); }
-  .input--error:focus { border-bottom-color: var(--color-primary); }
+  .input--error { border-color: var(--color-error); }
   .hint {
     margin: var(--space-xxs) 0 0;
     font-size: var(--size-caption);
-    letter-spacing: var(--tracking-caption);
     color: var(--color-error);
   }
   .notice {
     display: flex;
     align-items: flex-start;
+    gap: var(--space-xs);
     margin-bottom: var(--space-md);
     padding: var(--space-sm);
-    border-left: var(--rule-notification) solid var(--color-error);
-    background: var(--color-background);
+    border-radius: var(--radius-sm);
+    background: var(--color-blue-tint);
     font-size: var(--size-body-short);
-    letter-spacing: var(--tracking-body-short);
   }
   .notice__glyph {
     flex: none;
-    width: var(--space-xs);
-    height: var(--space-xs);
-    margin-right: var(--space-xs);
+    width: 8px;
+    height: 8px;
+    margin-top: 6px;
     background: var(--color-error);
   }
+  /* One filled action, 44px, full measure: the same button the shell's own pages
+     use, so signing in and choosing a backend feel like one product. */
   .button {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: center;
     width: 100%;
     height: var(--height-button);
-    padding: 14px 63px 14px 15px;
+    margin-top: var(--space-sm);
+    padding: 0 var(--space-sm);
     border: 0;
     border-radius: var(--radius-sm);
-    background: var(--color-primary);
-    color: var(--color-background);
+    background: var(--action-fill);
+    color: var(--action-label);
     font-family: var(--font-body);
-    font-size: var(--size-body);
-    font-weight: var(--weight-semibold);
-    text-align: left;
+    font-size: var(--size-body-short);
+    font-weight: 500;
     cursor: pointer;
   }
-  .button:hover { background: var(--color-primary-hover); }
-  .button:active { background: var(--color-primary-active); }
+  .button:hover { background: var(--action-fill-hover); }
+  .button:active { background: var(--action-fill-active); }
   .button:focus-visible {
-    outline: var(--rule-width) solid var(--color-background);
-    outline-offset: calc(-1 * var(--rule-width));
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
   }
-  .button__arrow { font-family: var(--font-mono); }
+  /* The arrow led the eye rightward before the sentence was finished. A sign-in
+     button says what it does and stops. */
+  .button__arrow { display: none; }
   .footnote {
-    margin: var(--space-md) 0 0;
+    margin: var(--space-lg) 0 0;
     padding-top: var(--space-sm);
     border-top: 1px solid var(--color-border-subtle);
     font-size: var(--size-caption);
-    letter-spacing: var(--tracking-caption);
-    color: var(--color-text-secondary);
+    color: var(--color-text-muted);
   }
   .footnote code {
     font-family: var(--font-mono);
     font-size: var(--size-caption);
   }
-  a { color: var(--color-primary); text-decoration: none; }
+  a { color: var(--color-link); text-decoration: none; }
   a:hover { color: var(--color-link-hover); text-decoration: underline; }
 
   @media (prefers-color-scheme: dark) {
@@ -242,25 +256,19 @@ const RULES = `
       background: var(--color-dark-background);
       color: var(--color-dark-text);
     }
-    .masthead {
-      background: var(--color-text);
-      color: var(--color-dark-text);
-    }
-    .card { background: var(--color-dark-layer); }
+    .masthead { color: var(--color-dark-text-secondary); }
+    .masthead__mark { background: var(--color-dark-text); }
     .card__subtitle, .label, .footnote { color: var(--color-dark-text-secondary); }
     .input {
-      background: var(--color-dark-layer-2);
+      background: var(--color-dark-layer);
+      border-color: var(--color-dark-border);
       color: var(--color-dark-text);
     }
-    .input:hover { background: var(--color-chrome-dark); }
-    .input:focus { border-bottom-color: var(--color-dark-interactive); }
+    .input:focus { border-color: transparent; }
     .notice { background: var(--color-dark-layer-2); }
-    .button {
-      background: var(--color-dark-interactive);
-      color: var(--color-text);
-    }
-    .button:hover { background: var(--color-primary); }
-    a { color: var(--color-dark-interactive); }
+    .button { background: var(--color-dark-primary); color: var(--color-dark-background); }
+    .button:hover { background: var(--color-dark-text-secondary); }
+    a { color: var(--color-dark-link); }
   }`
 
 /** Characters that must never reach the document as markup. */
@@ -288,7 +296,7 @@ export interface LoginPageOptions {
   /** Path the form posts to. */
   readonly action?: string
   /** The refusal sentence; always {@link GENERIC_FAILURE} for a credential failure. */
-  readonly error?: string
+  readonly error?: string | undefined
   /** Per-field problems with the submitted form (never produced by a credential check). */
   readonly issues?: readonly FieldIssue[]
   /** Extra note under the form — the machine-key reminder, not a status. */
@@ -346,7 +354,7 @@ export function renderLoginPage(options: LoginPageOptions = {}): string {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="color-scheme" content="light dark">
-<title>Sign in · DSH</title>
+<title>Sign in · Astra Harness</title>
 <style>
 ${styleSheet()}
 </style>
@@ -354,12 +362,12 @@ ${styleSheet()}
 <body>
   <header class="masthead">
     <span class="masthead__mark" aria-hidden="true"></span>
-    <span>DSH · access gate</span>
+    <span>Astra Harness</span>
   </header>
   <main>
     <form class="card" method="post" action="${action}">
       <h1 class="card__title">Sign in</h1>
-      <p class="card__subtitle">A browser session for the DSH surface on this host.</p>
+      <p class="card__subtitle">A browser session for this host.</p>
 ${notice}      ${field('username', 'Username', 'text', 'username', 'username')}
       ${field('password', 'Password', 'password', 'current-password', '••••••••')}
       <button class="button" type="submit">
