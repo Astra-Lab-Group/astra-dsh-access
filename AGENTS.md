@@ -1,8 +1,8 @@
-# AGENTS.md — astra-dsh-access
+# AGENTS.md — @astra-lab-group/astra-dsh-access
 
 ## Scope
 
-The Astra Harness access gate, published as `astra-dsh-access`. A DSH plugin for
+The Astra Harness access gate, published as `@astra-lab-group/astra-dsh-access`. A DSH plugin for
 the Host connection carrier: admission by who the caller is — a loopback socket
 or a bearer key — ahead of DSH's own launch-token cookie gate, plus an optional
 human login page (`/login`).

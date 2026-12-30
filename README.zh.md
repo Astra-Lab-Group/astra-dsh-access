@@ -3,7 +3,7 @@ description: "按**调用者是谁**准入，而不是按调用者声称什么�
 kind: "package-reference"
 ---
 
-# astra-dsh-access
+# @astra-lab-group/astra-dsh-access
 
 [English](README.md) | 中文
 
@@ -67,7 +67,7 @@ curl -s -o /dev/null -w '%{http_code}\n' http://<host>:9901/       # 401, no cre
 
 ```yaml
 - id: astra-access-gate
-  name: astra-dsh-access
+  name: '@astra-lab-group/astra-dsh-access'
   config:
     keyEnv: ACCESS_GATE_KEY   # variable name; the value stays in the environment
     keys: []                  # inline keys, for tests only

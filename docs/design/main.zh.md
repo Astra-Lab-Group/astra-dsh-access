@@ -1,4 +1,4 @@
-# astra-dsh-access — 设计与契约
+# @astra-lab-group/astra-dsh-access — 设计与契约
 
 状态：首版。范围：`connection` 载体上的准入规则。
 
