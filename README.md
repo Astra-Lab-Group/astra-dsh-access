@@ -3,7 +3,7 @@ description: "Admission by **who the caller is**, not by what the caller claims.
 kind: "package-reference"
 ---
 
-# astra-dsh-access
+# @astra-lab-group/astra-dsh-access
 
 English | [中文](README.zh.md)
 
@@ -68,7 +68,7 @@ curl -s -o /dev/null -w '%{http_code}\n' http://<host>:9901/       # 401, no cre
 
 ```yaml
 - id: astra-access-gate
-  name: astra-dsh-access
+  name: '@astra-lab-group/astra-dsh-access'
   config:
     keyEnv: ACCESS_GATE_KEY   # variable name; the value stays in the environment
     keys: []                  # inline keys, for tests only

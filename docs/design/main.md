@@ -1,4 +1,4 @@
-# astra-dsh-access — design and contract
+# @astra-lab-group/astra-dsh-access — design and contract
 
 Status: first version. Scope: the admission rule on the `connection` carrier.
 
